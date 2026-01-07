@@ -1,6 +1,6 @@
 import type { BookCardProps } from "../types/book";
 
-type GoogleBookItem = {
+type BookItem = {
   id: string;
   volumeInfo: {
     title?: string;
@@ -12,14 +12,13 @@ type GoogleBookItem = {
   };
 };
 
-type GoogleBooksResponse = {
-  items?: GoogleBookItem[];
+type BooksResponse = {
+  items?: BookItem[];
 };
 
 export async function fetchBooks(category: string): Promise<BookCardProps[]> {
-  const url = `https://www.googleapis.com/books/v1/volumes?q=subject:${encodeURIComponent(
-    category
-  )}&orderBy=newest&printType=books`;
+  const apiKey = `${process.env.BIGBOOK_API_KEY}`
+  const url = `https://api.bigbookapi.com/search-books?api-key=${apiKey}&query=romance`;
   try {
     const res = await fetch(url, { cache: "no-store" });
 
@@ -27,11 +26,10 @@ export async function fetchBooks(category: string): Promise<BookCardProps[]> {
       throw new Error(`Failed to fetch books for "${category}"`);
     }
 
-    const data = (await res.json()) as GoogleBooksResponse;
+    const data = (await res.json()) as BooksResponse;
 
-    const books: GoogleBookItem[] = data.items ?? [];
-    console.log("Dates:", books.map(b => b.volumeInfo.publishedDate).filter(Boolean));
-
+    const books: BookItem[] = data.items ?? [];
+  /*   console.log("Dates:", books.map(b => b.volumeInfo.publishedDate).filter(Boolean)); */
 
     const currentYear = new Date().getFullYear();
 
